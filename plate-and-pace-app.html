@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Plate &amp; Pace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EC; --paper:#FFFFFF; --ink:#2B2620; --ink-soft:#7A7060;
+    --line:#EDE4D4; --green:#345441; --green-deep:#27412F; --terra:#CF6A45;
+    --berry:#A33268; --gold:#E0A93B; --on-accent:#F4ECD9;
+    --surround:#EDE3D1; --shadow:0 14px 34px -20px rgba(43,38,32,.4);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --cream:#1A1712; --paper:#252119; --ink:#F2E9D8; --ink-soft:#A89E8A;
+      --line:#39342B; --green:#7CB791; --green-deep:#2C4636; --terra:#E58A63;
+      --berry:#D070A0; --gold:#E0A93B; --on-accent:#F4ECD9;
+      --surround:#0E0D0A; --shadow:0 14px 34px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --cream:#1A1712; --paper:#252119; --ink:#F2E9D8; --ink-soft:#A89E8A;
+    --line:#39342B; --green:#7CB791; --green-deep:#2C4636; --terra:#E58A63;
+    --berry:#D070A0; --gold:#E0A93B; --on-accent:#F4ECD9;
+    --surround:#0E0D0A; --shadow:0 14px 34px -16px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Hanken Grotesk',sans-serif;background:var(--surround);color:var(--ink);line-height:1.5;transition:background .4s;}
+  .phone{position:relative;max-width:430px;margin:0 auto;min-height:100vh;
+    background:radial-gradient(600px 320px at 90% -8%, rgba(207,106,69,.12), transparent 60%),radial-gradient(520px 300px at -10% 12%, rgba(52,84,65,.12), transparent 55%),var(--cream);
+    box-shadow:0 0 60px -20px rgba(0,0,0,.4);}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;backdrop-filter:blur(10px);background:color-mix(in srgb, var(--cream) 82%, transparent);border-bottom:1px solid var(--line);}
+  .brand{font-family:'Fraunces',serif;font-weight:600;font-size:1.3rem;letter-spacing:-.01em;}
+  .brand span{color:var(--terra);font-style:italic;}
+  .tgl{background:var(--paper);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;font-size:1rem;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;}
+  .scroll{padding:18px 18px 96px;}
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .4s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  .hero{background:var(--green-deep);color:var(--on-accent);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .hero .eye{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;opacity:.75;}
+  .hero h1{font-family:'Fraunces',serif;font-weight:600;font-size:1.7rem;margin:4px 0 2px;line-height:1.1;}
+  .hero p{font-size:.84rem;opacity:.85;}
+  .chips{display:flex;gap:8px;margin-top:16px;}
+  .chip{flex:1;background:rgba(255,255,255,.10);border-radius:14px;padding:10px;text-align:center;}
+  .chip b{font-family:'Fraunces',serif;font-size:1.15rem;display:block;line-height:1;}
+  .chip span{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8;}
+
+  /* Date strip */
+  .strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth;}
+  .strip::-webkit-scrollbar{display:none;}
+  .pill{flex:0 0 auto;width:52px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:9px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);transition:transform .15s, background .25s, border-color .25s;scroll-snap-align:center;}
+  .pill:active{transform:scale(.95);}
+  .pill .pw{font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+  .pill .pd{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;line-height:1.15;}
+  .pill .pm{font-size:.54rem;color:var(--ink-soft);text-transform:uppercase;}
+  .pill.on{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:var(--shadow);}
+  .pill.on .pw,.pill.on .pm{color:rgba(255,255,255,.85);}
+  .caltop{display:flex;align-items:center;gap:10px;margin:2px 2px 9px;}
+  .todaybtn{background:var(--terra);color:#fff;border:none;border-radius:999px;padding:5px 14px;font-family:'Hanken Grotesk';font-size:.68rem;font-weight:700;letter-spacing:.05em;cursor:pointer;flex:0 0 auto;transition:transform .15s;}
+  .todaybtn:active{transform:scale(.94);}
+  .monthlbl{font-size:.72rem;font-weight:700;letter-spacing:.16em;color:var(--ink-soft);}
+  .pill.arrow{justify-content:center;gap:3px;border-style:dashed;border-color:var(--terra);background:transparent;}
+  .pill.arrow .aico{font-size:1.5rem;font-weight:700;color:var(--terra);line-height:1;}
+  .pill.arrow .albl{font-size:.52rem;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);font-weight:700;}
+
+  .h2{font-family:'Fraunces',serif;font-size:1.2rem;margin:4px 2px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--terra);flex:0 0 auto;}
+  .h2 .small{font-family:'Hanken Grotesk';font-size:.7rem;font-weight:600;color:var(--ink-soft);letter-spacing:0;text-transform:none;}
+
+  .meal{display:block;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;}
+  .mhead{display:flex;align-items:center;gap:13px;}
+  .dot{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+  .meal .info{flex:1;min-width:0;}
+  .meal .tag{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700;}
+  .meal .nm{font-weight:600;font-size:.95rem;line-height:1.2;margin:1px 0;}
+  .meal .it{font-size:.78rem;color:var(--ink-soft);line-height:1.25;}
+  .meal .mac{flex:0 0 auto;text-align:right;}
+  .meal .kc{font-family:'Fraunces',serif;font-weight:600;color:var(--green);font-size:1.05rem;line-height:1;}
+  .meal .pr{font-size:.7rem;color:var(--ink-soft);margin-top:3px;}
+  .chev{flex:0 0 auto;width:16px;height:16px;color:var(--ink-soft);transform-origin:center;transition:transform .32s cubic-bezier(.22,1,.36,1);}
+  .meal.open .chev{transform:rotate(180deg);}
+  .detail{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1);}
+  .meal.open .detail{max-height:760px;}
+  .dinner{padding-top:12px;margin-top:11px;border-top:1px solid var(--line);}
+  .dl{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700;margin:9px 0 5px;}
+  .dl:first-child{margin-top:0;}
+  .detail ul{list-style:none;padding:0;margin:0;}
+  .detail ul li{font-size:.82rem;color:var(--ink);padding-left:14px;position:relative;margin-bottom:3px;}
+  .detail ul li::before{content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;border-radius:50%;background:var(--green);}
+  .detail ol{margin:0;padding-left:17px;}
+  .detail ol li{font-size:.82rem;color:var(--ink-soft);margin-bottom:4px;}
+  .detail .ic{font-size:.78rem;margin-left:3px;vertical-align:middle;}
+  .dl .key{font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-soft);font-size:.64rem;margin-left:6px;}
+
+  .totbar{background:var(--terra);color:#fff;border-radius:18px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;box-shadow:var(--shadow);}
+  .totbar .l{font-family:'Fraunces',serif;font-size:1.1rem;}
+  .totbar .r{text-align:right;}
+  .totbar .r b{font-family:'Fraunces',serif;font-size:1.3rem;display:block;line-height:1;}
+  .totbar .r span{font-size:.62rem;letter-spacing:.08em;opacity:.9;}
+  .hint{font-size:.78rem;color:var(--ink-soft);text-align:center;margin-top:14px;padding:0 10px;}
+
+  /* Week */
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .wday{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.22,1,.36,1) forwards;transition:border-color .25s ease;}
+  .wday.open{border-color:var(--terra);}
+  .wd-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;}
+  .wd-left{display:flex;align-items:center;gap:11px;}
+  .wd-num{width:30px;height:30px;border-radius:10px;background:var(--terra);color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .wd-name{font-family:'Fraunces',serif;font-size:1.12rem;font-weight:600;}
+  .wd-right{display:flex;align-items:center;gap:10px;}
+  .wd-tot{font-size:.7rem;color:var(--green);font-weight:700;white-space:nowrap;}
+  .wd-chev{flex:0 0 auto;width:15px;height:15px;color:var(--ink-soft);transform-origin:center;transition:transform .32s cubic-bezier(.22,1,.36,1);}
+  .wday.open .wd-chev{transform:rotate(180deg);}
+  .wd-body{max-height:0;overflow:hidden;transition:max-height .42s cubic-bezier(.22,1,.36,1);}
+  .wday.open .wd-body{max-height:380px;}
+  .wd-inner{padding:0 16px 13px;}
+  .wmr{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:.84rem;border-top:1px solid var(--line);}
+  .wmr-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;}
+  .wmr-lab{flex:0 0 54px;font-size:.57rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+  .wmr-des{flex:1;color:var(--ink);line-height:1.3;}
+
+  /* Workout */
+  .wkcard{display:flex;align-items:center;gap:14px;background:var(--green-deep);color:var(--on-accent);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow);}
+  .wkemoji{font-size:1.9rem;flex:0 0 auto;}
+  .wkname{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:600;line-height:1.1;}
+  .wksub{font-size:.68rem;opacity:.82;text-transform:uppercase;letter-spacing:.1em;margin-top:3px;}
+  .routine{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:8px 18px;margin-bottom:12px;box-shadow:var(--shadow);}
+  .ex{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem;}
+  .ex:last-child{border-bottom:none;}
+  .ex .s{flex:0 0 auto;color:var(--green);font-weight:600;font-family:'Fraunces',serif;font-size:.86rem;white-space:nowrap;}
+  .wknote{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:.9rem;color:var(--ink-soft);box-shadow:var(--shadow);margin-bottom:12px;}
+
+  /* Shop */
+  .shop{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 15px;margin-bottom:9px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .shop .sf{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--berry);font-weight:700;}
+  .shop .sn{font-size:.86rem;font-weight:600;line-height:1.2;margin-top:2px;}
+  .shop .su{font-size:.72rem;color:var(--ink-soft);margin-top:3px;}
+  .shop .sp{flex:0 0 auto;text-align:right;}
+  .shop .sp b{font-family:'Fraunces',serif;color:var(--green);font-size:.98rem;}
+
+  .note{background:var(--paper);border:1px dashed var(--gold);border-radius:18px;padding:16px 18px;margin-top:14px;}
+  .note p{font-size:.82rem;color:var(--ink-soft);margin-bottom:8px;}
+  .note p:last-child{margin-bottom:0;}
+  .note b{color:var(--ink);}
+
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:30;display:flex;background:color-mix(in srgb, var(--paper) 90%, transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));}
+  .tab{flex:1;background:none;border:none;cursor:pointer;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 2px;font-family:'Hanken Grotesk';-webkit-tap-highlight-color:transparent;}
+  .tab .ti{display:flex;align-items:center;justify-content:center;width:48px;height:30px;border-radius:999px;transition:background .28s ease,transform .18s ease;}
+  .tab .ti svg{width:22px;height:22px;transition:transform .28s cubic-bezier(.22,1,.36,1);}
+  .tab .tl{font-size:.6rem;font-weight:600;letter-spacing:.02em;transition:color .25s ease,font-weight .25s ease;}
+  .tab.active{color:var(--terra);}
+  .tab.active .ti{background:color-mix(in srgb, var(--terra) 15%, transparent);}
+  .tab.active .ti svg{transform:translateY(-1px);}
+  .tab.active .tl{font-weight:700;}
+  .tab:active .ti{transform:scale(.9);}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar">
+    <div class="brand">Plate <span>&amp;</span> Pace</div>
+    <button class="tgl" id="tgl">&#9790;</button>
+  </div>
+  <div class="scroll">
+
+    <!-- TODAY -->
+    <section class="panel active" id="today">
+      <div class="hero">
+        <div class="eye">Your Daily Plan</div>
+        <h1>Eat well, move daily</h1>
+        <p>Goal 182 &rarr; 150 lb &middot; ~1,700 kcal &middot; high protein</p>
+        <div class="chips">
+          <div class="chip"><b>~1,700</b><span>kcal/day</span></div>
+          <div class="chip"><b>110-120g</b><span>protein</span></div>
+          <div class="chip"><b>~1.3 lb</b><span>per week</span></div>
+        </div>
+      </div>
+      <div class="caltop"><button class="todaybtn" data-strip="foodStrip">Today</button><span class="monthlbl" id="foodMonth"></span></div>
+      <div class="strip" id="foodStrip"></div>
+      <div class="h2"><span class="datelabel" id="foodDate"></span> <span class="small">&middot; tap a meal to cook</span></div>
+      <div id="mealList"></div>
+      <div class="totbar" id="mealTotal"></div>
+      <p class="hint">Scroll the dates above and tap any day to load its meals. Tap a meal card to see how to cook it.</p>
+    </section>
+
+    <!-- WEEK -->
+    <section class="panel" id="week">
+      <div class="h2">The 7-Day Rotation</div>
+      <div id="weekList"></div>
+      <p class="hint">Portions are per serving &mdash; scale up to batch-cook. Any meal can swap between days; all land in the same range.</p>
+    </section>
+
+    <!-- TRAIN -->
+    <section class="panel" id="train">
+      <div class="caltop"><button class="todaybtn" data-strip="trainStrip">Today</button><span class="monthlbl" id="trainMonth"></span></div>
+      <div class="strip" id="trainStrip"></div>
+      <div class="h2">Workout &middot; <span class="datelabel" id="trainDate"></span></div>
+      <div id="workoutDetail"></div>
+      <div class="note">
+        <p><b>Walk daily</b> &mdash; aim for 8,000&ndash;10,000 steps. That's your main cardio engine.</p>
+        <p><b>Strength protects muscle</b> so the weight you lose is fat. Warm up 5 min, rest 60&ndash;90s between sets, and add a rep or a little weight when it feels easy. Form before load.</p>
+        <p>Not medical advice &mdash; if you have any health conditions or are new to training, check with your doctor first.</p>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section class="panel" id="shop">
+      <div class="h2">Costco Shopping List</div>
+      <div class="shop"><div><div class="sf">Oats</div><div class="sn">Kirkland Whole Grain Rolled Oats, 10 lb</div><div class="su">&asymp; $0.05/oz</div></div><div class="sp"><b>~$8</b></div></div>
+      <div class="shop"><div><div class="sf">Smoothie milk</div><div class="sn">Kirkland 1% Low-Fat Milk, 2 &times; 1 gal</div><div class="su">8g protein/cup &middot; &asymp; $0.03/fl oz</div></div><div class="sp"><b>~$3.85/gal</b></div></div>
+      <div class="shop"><div><div class="sf">Protein</div><div class="sn">Orgain Organic Plant Protein (vegan)</div><div class="su">&asymp; 21g protein/serving</div></div><div class="sp"><b>~$34</b></div></div>
+      <div class="shop"><div><div class="sf">Banana</div><div class="sn">Bananas, 3 lb bunch</div><div class="su">&asymp; $0.50/lb</div></div><div class="sp"><b>~$1.49</b></div></div>
+      <div class="shop"><div><div class="sf">Berries</div><div class="sn">Kirkland Three Berry Blend, 4 lb</div><div class="su">&asymp; $0.23/oz</div></div><div class="sp"><b>~$14.99</b></div></div>
+      <div class="shop"><div><div class="sf">Chia</div><div class="sn">Kirkland Organic Chia Seeds, 1.36 kg</div><div class="su">&asymp; $0.31/oz</div></div><div class="sp"><b>~$14.99</b></div></div>
+      <div class="shop"><div><div class="sf">Beets</div><div class="sn">Cooked beets (Love Beets) or fresh</div><div class="su">varies &mdash; compare unit price</div></div><div class="sp"><b>~$6</b></div></div>
+      <div class="shop"><div><div class="sf">Chicken</div><div class="sn">Kirkland Fresh Boneless Skinless Breasts</div><div class="su">&asymp; $2.99/lb</div></div><div class="sp"><b>~$18</b></div></div>
+      <div class="shop"><div><div class="sf">Grain</div><div class="sn">Kirkland Organic Quinoa, 4.5 lb</div><div class="su">&asymp; $0.14/oz</div></div><div class="sp"><b>~$10</b></div></div>
+      <div class="shop"><div><div class="sf">Snack</div><div class="sn">Kirkland Organic Nonfat Greek Yogurt, 48 oz</div><div class="su">&asymp; $0.14/oz</div></div><div class="sp"><b>~$6.89</b></div></div>
+      <div class="shop"><div><div class="sf">Dal</div><div class="sn">Tasty Bite Organic Madras Lentils, 8-ct</div><div class="su">&asymp; $1.69/pouch</div></div><div class="sp"><b>~$13.49</b></div></div>
+      <div class="shop"><div><div class="sf">Veg</div><div class="sn">Kirkland Organic Normandy Veg Blend, 5.5 lb</div><div class="su">&asymp; $0.12/oz</div></div><div class="sp"><b>~$10.79</b></div></div>
+      <p class="hint">On Instacart, compare the <b>per-unit</b> price across stores. Prices are approximate and vary by warehouse.</p>
+    </section>
+
+  </div>
+
+  <nav class="nav">
+    <button class="tab active" data-t="today"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M5.6 5.6l1.06 1.06M17.34 17.34l1.06 1.06M3 12h1.5M19.5 12H21M5.6 18.4l1.06-1.06M17.34 6.66l1.06-1.06"/></svg></span><span class="tl">Today</span></button>
+    <button class="tab" data-t="week"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v3M16 2.5v3"/></svg></span><span class="tl">Week</span></button>
+    <button class="tab" data-t="train"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7"/></svg></span><span class="tl">Train</span></button>
+    <button class="tab" data-t="shop"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><span class="tl">Shop</span></button>
+  </nav>
+</div>
+
+<script>
+  /* ---------- Data ---------- */
+  var M = {
+    smoothie:{e:'\u{1F964}',n:'Protein Smoothie',i:'Oats, 1% milk, banana, plant protein',kc:490,pr:36,
+      need:['\u00BD cup rolled oats','1 cup 1% milk','1 banana','1 scoop plant protein (Orgain)'],
+      make:['Add everything to a blender.','Blend 30\u201345 sec until smooth; thin with a splash of water if needed.','Drink within an hour of your workout.']},
+    fiber:{e:'\u{1FAD0}',n:'Fiber Smoothie',i:'Beets, berries, 1 tbsp chia',kc:160,pr:4,
+      need:['\u00BD cup cooked/canned beets','\u00BD cup frozen three-berry blend','1 tbsp chia seeds','\u00BD cup water'],
+      make:['Blend beets, berries and water until smooth.','Stir in chia; let sit 5 min to thicken.']},
+    yogurt:{e:'\u{1F963}',n:'Greek Yogurt',i:'Nonfat yogurt + berries',kc:170,pr:18,
+      need:['170g nonfat Greek yogurt','\u00BD cup berries','Optional: cinnamon or 1 tsp honey'],
+      make:['Spoon yogurt into a bowl, top with berries. No cooking.']},
+    treat:{e:'\u{1F34E}',n:'Apple + Almonds',i:'1 apple + small handful almonds (treat)',kc:200,pr:5,
+      need:['1 apple','~12 almonds'],make:['Enjoy \u2014 your weekly treat snack.']},
+    curry:{e:'\u{1F35B}',n:'Curry & Quinoa',i:'Chicken curry 175g, quinoa 150g, veg 150g',kc:505,pr:30,
+      need:['175g Lean Chicken Curry (batch)','150g cooked quinoa','150g Normandy veg'],
+      make:['Cook quinoa 1:2 with water ~15 min.','Reheat batch curry; steam veg ~4 min. Plate together.']},
+    dal:{e:'\u{1F372}',n:'Dal & Curry',i:'\u00BD dal, chicken curry 150g, big salad',kc:375,pr:26,
+      need:['\u00BD pouch Madras lentils (or homemade dal)','150g chicken curry','Big mixed salad'],
+      make:['Heat dal ~90 sec; warm curry.','Dress salad with lemon + 1 tsp olive oil. Serve.']},
+    stirfry:{e:'\u{1F357}',n:'Chicken Stir-fry',i:'175g chicken + veg, soy & garlic, over quinoa 120g',kc:480,pr:32,
+      need:['175g chicken, sliced','2 cups Normandy veg','1 tsp oil, soy sauce, garlic','120g cooked quinoa'],
+      make:['Stir-fry chicken in 1 tsp oil until cooked.','Add veg, garlic, a splash of soy; toss 4\u20135 min. Serve over quinoa.']},
+    fish:{e:'\u{1F41F}',n:'Baked Fish',i:'150g salmon/tilapia, roasted veg, salad',kc:420,pr:30,
+      need:['150g salmon or tilapia','2 cups veg','Lemon, salt, pepper, 1 tsp oil','Side salad'],
+      make:['Bake fish + veg at 400\u00B0F ~15 min.','Squeeze lemon; serve with salad.']},
+    chana:{e:'\u{1F35B}',n:'Chana Masala',i:'1 cup chickpeas in masala, quinoa 150g, salad',kc:470,pr:20,
+      need:['1 cup chickpeas','Onion-tomato masala (1 tsp oil)','150g quinoa','Salad'],
+      make:['Simmer chickpeas in onion-tomato masala 10 min.','Serve over quinoa with salad.']},
+    tikka:{e:'\u{1F357}',n:'Chicken Tikka',i:'175g chicken baked, salad + raita',kc:400,pr:32,
+      need:['175g chicken, cubed','\u00BC cup yogurt + tikka spices (marinade)','Salad + cucumber raita'],
+      make:['Marinate chicken 30 min in spiced yogurt.','Bake or pan-sear until charred; serve with salad & raita.']},
+    rajma:{e:'\u{1F372}',n:'Rajma',i:'1 cup kidney beans gravy, quinoa 100g, salad',kc:400,pr:18,
+      need:['1 cup kidney beans','Tomato-onion gravy (1 tsp oil)','100g quinoa','Salad'],
+      make:['Simmer beans in gravy 10\u201315 min.','Serve with quinoa and salad.']},
+    chksalad:{e:'\u{1F957}',n:'Grilled Chicken Salad',i:'175g chicken, greens, chickpeas, lemon dressing',kc:440,pr:35,
+      need:['175g grilled chicken','Greens + \u00BD cup chickpeas','Lemon + 1 tsp olive oil'],
+      make:['Grill or pan-cook chicken; slice.','Toss with greens, chickpeas and lemon-oil dressing.']},
+    dalfish:{e:'\u{1F41F}',n:'Dal & Grilled Fish',i:'\u00BD dal, 150g grilled fish, greens',kc:400,pr:30,
+      need:['\u00BD pouch dal','150g grilled fish','Saut\u00E9ed greens'],
+      make:['Heat dal; grill the fish.','Saut\u00E9 greens in 1 tsp oil. Plate.']},
+    bowl:{e:'\u{1F357}',n:'Chicken Quinoa Bowl',i:'175g chicken, quinoa 150g, veg, lemon & spices',kc:505,pr:32,
+      need:['175g chicken','150g quinoa','Veg, lemon, spices'],
+      make:['Cook chicken and quinoa.','Combine with veg, lemon and spices.']},
+    paneer:{e:'\u{1F372}',n:'Paneer/Tofu Stir-fry',i:'150g paneer/tofu, veg, quinoa 100g',kc:420,pr:22,
+      need:['150g paneer or tofu','2 cups veg','1 tsp oil','100g quinoa'],
+      make:['Stir-fry paneer/tofu + veg in 1 tsp oil.','Serve over quinoa.']},
+    suncurry:{e:'\u{1F35B}',n:'Egg/Chicken Curry',i:'Egg or chicken curry, quinoa 150g, salad',kc:505,pr:28,
+      need:['Egg or chicken curry','150g quinoa','Salad'],
+      make:['Reheat curry; cook quinoa.','Serve with salad.']},
+    chklunch:{e:'\u{1F357}',n:'Chicken, Salad & Grain',i:'175g chicken, big salad, rice or quinoa 150g',kc:500,pr:42,
+      need:['175g chicken breast','Big mixed salad','150g cooked rice or quinoa','Lemon + 1 tsp olive oil'],
+      make:['Season and grill or pan-cook the chicken; slice.','Cook the rice or quinoa.','Plate with the salad, dressed in lemon + olive oil.']},
+    satlunch:{e:'\u{1F957}',n:'Chickpea Power Bowl',i:'1 cup chickpeas, greens, quinoa 150g, tahini-lemon',kc:510,pr:22,
+      need:['1 cup chickpeas','Greens + chopped veg','150g quinoa','Tahini-lemon dressing'],
+      make:['Toss chickpeas, greens and veg together.','Add cooked quinoa; drizzle with tahini-lemon dressing.']},
+    salmon:{e:'\u{1F41F}',n:'Salmon & Veggies',i:'150g salmon slice, roasted veggies, side salad',kc:430,pr:33,
+      need:['150g salmon slice','2 cups veggies (broccoli, etc.)','1 tsp olive oil, lemon, salt, pepper','Side salad'],
+      make:['Season the salmon; bake at 400\u00B0F ~12\u201315 min.','Roast or steam the veggies; serve with a side salad.']},
+    leftover:{e:'\u{1F372}',n:'Chicken Curry Leftovers',i:'Leftover chicken curry + salad (or small quinoa)',kc:400,pr:28,
+      need:['~175g leftover Lean Chicken Curry','Big salad or 100g quinoa','Lemon'],
+      make:['Reheat the curry from your batch.','Serve with a big salad or a small scoop of quinoa.']}
+  };
+  var DAYS = {
+    Mon:{tot:'~1,720 \u00B7 128g', m:['smoothie','fiber','chklunch','yogurt','leftover'], w:'strA'},
+    Tue:{tot:'~1,750 \u00B7 133g', m:['smoothie','fiber','chklunch','yogurt','salmon'], w:'walk'},
+    Wed:{tot:'~1,720 \u00B7 128g', m:['smoothie','fiber','chklunch','yogurt','leftover'], w:'strB'},
+    Thu:{tot:'~1,750 \u00B7 133g', m:['smoothie','fiber','chklunch','yogurt','salmon'], w:'walk'},
+    Fri:{tot:'~1,720 \u00B7 128g', m:['smoothie','fiber','chklunch','yogurt','leftover'], w:'strA'},
+    Sat:{tot:'~1,780 \u00B7 90g', m:['smoothie','fiber','satlunch','treat','paneer'], w:'hike'},
+    Sun:{tot:'~1,720 \u00B7 128g', m:['smoothie','fiber','chklunch','yogurt','leftover'], w:'rest'}
+  };
+  var W = {
+    strA:{n:'Strength \u00B7 Full Body A',e:'\u{1F3CB}',s:'~40 min',ex:[['Goblet squat','3 \u00D7 10'],['Push-ups (incline ok)','3 \u00D7 8\u201312'],['Dumbbell row','3 \u00D7 10/side'],['Glute bridge','3 \u00D7 12'],['Plank','3 \u00D7 30s']]},
+    strB:{n:'Strength \u00B7 Full Body B',e:'\u{1F3CB}',s:'~40 min',ex:[['DB Romanian deadlift','3 \u00D7 10'],['DB overhead press','3 \u00D7 10'],['Lat pulldown / band row','3 \u00D7 10'],['Reverse lunge','3 \u00D7 10/leg'],['Dead bug','3 \u00D7 10/side']]},
+    walk:{n:'Brisk Walk',e:'\u{1F6B6}',s:'30\u201340 min',note:'Steady brisk pace on your off day. Aim for 8\u201310k steps total today.'},
+    hike:{n:'Long Walk / Hike',e:'\u{1F97E}',s:'45\u201360 min',note:'Make it fun \u2014 a trail, a park, or a long neighborhood loop.'},
+    rest:{n:'Rest / Easy Walk',e:'\u{1F33F}',s:'recovery',note:'Light movement only today. Let your muscles recover and rebuild.'}
+  };
+  var SLOTS=['Post-Gym','Mid-AM','Lunch','Snack','Dinner'];
+  var DOTS=['rgba(224,169,59,.18)','rgba(163,50,104,.18)','rgba(207,106,69,.16)','rgba(52,84,65,.16)','rgba(207,106,69,.16)'];
+  var KEYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var FULL={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+
+  /* ---------- Render ---------- */
+  function icons(ing){
+    var s=ing.toLowerCase(), out='';
+    if(/chicken|protein|yogurt|milk|salmon|tilapia|fish|chickpea|lentil|dal|bean|paneer|tofu|egg/.test(s)) out+=' <span class="ic" title="protein">\u{1F4AA}</span>';
+    if(/oil|almond|chia|seed|paneer|tofu|salmon|olive|ghee|nut/.test(s)) out+=' <span class="ic" title="fat">\u{1F951}</span>';
+    return out;
+  }
+  function renderMeals(k){
+    var d=DAYS[k];
+    document.getElementById('mealList').innerHTML = d.m.map(function(mk,i){
+      var m=M[mk];
+      var need=m.need.map(function(x){return '<li>'+x+icons(x)+'</li>';}).join('');
+      var make=m.make.map(function(x){return '<li>'+x+'</li>';}).join('');
+      return '<div class="meal"><div class="mhead">'+
+        '<div class="dot" style="background:'+DOTS[i]+';">'+m.e+'</div>'+
+        '<div class="info"><div class="tag">'+SLOTS[i]+'</div><div class="nm">'+m.n+'</div><div class="it">'+m.i+'</div></div>'+
+        '<div class="mac"><div class="kc">'+m.kc+'</div><div class="pr">'+m.pr+'g</div></div>'+
+        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>'+
+        '<div class="detail"><div class="dinner"><div class="dl">You\u2019ll need <span class="key">\u{1F4AA} protein \u00B7 \u{1F951} fat</span></div><ul>'+need+'</ul>'+
+        '<div class="dl">Make it</div><ol>'+make+'</ol></div></div></div>';
+    }).join('');
+    var t=d.tot.split(' \u00B7 ');
+    document.getElementById('mealTotal').innerHTML='<div class="l">Daily Total</div><div class="r"><b>'+t[0]+'</b><span>KCAL \u00B7 '+t[1]+' PROTEIN</span></div>';
+  }
+  function renderWorkout(k){
+    var w=W[DAYS[k].w];
+    var html='<div class="wkcard"><div class="wkemoji">'+w.e+'</div><div><div class="wkname">'+w.n+'</div><div class="wksub">'+w.s+'</div></div></div>';
+    if(w.ex){ html+='<div class="routine">'+w.ex.map(function(e){return '<div class="ex"><span>'+e[0]+'</span><span class="s">'+e[1]+'</span></div>';}).join('')+'</div>'; }
+    else { html+='<div class="wknote">'+w.note+'</div>'; }
+    document.getElementById('workoutDetail').innerHTML=html;
+  }
+  function renderWeek(){
+    var order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    var wd=['var(--gold)','var(--berry)','var(--terra)','var(--green)','var(--terra)'];
+    var todayKey=KEYS[base.getDay()];
+    document.getElementById('weekList').innerHTML=order.map(function(k,di){
+      var d=DAYS[k];
+      var rows=d.m.map(function(mk,i){
+        return '<div class="wmr"><span class="wmr-dot" style="background:'+wd[i]+';"></span><span class="wmr-lab">'+SLOTS[i]+'</span><span class="wmr-des">'+M[mk].n+' \u2014 '+M[mk].i+'</span></div>';
+      }).join('');
+      var openCls=(k===todayKey)?' open':'';
+      return '<div class="wday'+openCls+'" style="animation-delay:'+(di*0.05)+'s">'+
+        '<div class="wd-head"><div class="wd-left"><span class="wd-num">'+(di+1)+'</span><span class="wd-name">'+FULL[k]+'</span></div>'+
+        '<div class="wd-right"><span class="wd-tot">'+d.tot+'</span><svg class="wd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>'+
+        '<div class="wd-body"><div class="wd-inner">'+rows+'</div></div></div>';
+    }).join('');
+  }
+
+  /* ---------- Calendar ---------- */
+  var sel=0, MAXD=3650;
+  var base=new Date(); base.setHours(0,0,0,0);
+  function dateAt(i){var d=new Date(base); d.setDate(base.getDate()+i); return d;}
+  function pillHTML(i){
+    var d=dateAt(i);
+    var wd=d.toLocaleDateString('en-US',{weekday:'short'});
+    var mo=d.toLocaleDateString('en-US',{month:'short'});
+    return '<button class="pill" data-i="'+i+'"><span class="pw">'+wd+'</span><span class="pd">'+d.getDate()+'</span><span class="pm">'+mo+'</span></button>';
+  }
+  function arrowHTML(){return '<button class="pill arrow" data-more="1"><span class="aico">\u203A</span><span class="albl">More</span></button>';}
+  function dayCount(el){return el.querySelectorAll('.pill[data-i]').length;}
+  function buildStrip(el){var h='';for(var i=0;i<30;i++)h+=pillHTML(i);h+=arrowHTML();el.innerHTML=h;}
+  function extend(el){
+    var start=dayCount(el); if(start>=MAXD) return;
+    var end=Math.min(start+14,MAXD), h='';
+    for(var i=start;i<end;i++)h+=pillHTML(i);
+    var arrow=el.querySelector('.pill.arrow');
+    if(arrow){ arrow.insertAdjacentHTML('beforebegin',h); if(dayCount(el)>=MAXD) arrow.remove(); }
+    else el.insertAdjacentHTML('beforeend',h);
+    mark();
+  }
+  function mark(){
+    var pills=document.querySelectorAll('.pill[data-i]');
+    for(var i=0;i<pills.length;i++){ pills[i].classList.toggle('on', +pills[i].getAttribute('data-i')===sel); }
+  }
+  function strideOf(el){
+    var s=el.children.length>=2 ? (el.children[1].offsetLeft-el.children[0].offsetLeft) : 60;
+    return s>0?s:60;
+  }
+  function updateMonth(el,lab){
+    var idx=Math.round(el.scrollLeft/strideOf(el)); if(idx<0||isNaN(idx))idx=0;
+    lab.textContent=dateAt(idx).toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();
+  }
+  function selectDate(i){
+    sel=i;
+    var d=dateAt(i), k=KEYS[d.getDay()];
+    var label=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    document.getElementById('foodDate').textContent=label;
+    document.getElementById('trainDate').textContent=label;
+    renderMeals(k); renderWorkout(k); mark();
+  }
+  function setupStrip(stripId,labId){
+    var el=document.getElementById(stripId), lab=document.getElementById(labId);
+    buildStrip(el);
+    var tick=false;
+    el.addEventListener('scroll',function(){
+      if(!tick){tick=true;requestAnimationFrame(function(){ updateMonth(el,lab); tick=false; });}
+    });
+    el.addEventListener('click',function(ev){
+      if(ev.target.closest('.pill.arrow')){ extend(el); el.scrollBy({left:Math.round(el.clientWidth*0.7),behavior:'smooth'}); return; }
+      var p=ev.target.closest('.pill');
+      if(p&&p.hasAttribute('data-i')) selectDate(+p.getAttribute('data-i'));
+    });
+    updateMonth(el,lab);
+  }
+
+  /* ---------- Wire up ---------- */
+  setupStrip('foodStrip','foodMonth');
+  setupStrip('trainStrip','trainMonth');
+  renderWeek();
+  document.querySelectorAll('.todaybtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.getElementById(b.getAttribute('data-strip')).scrollTo({left:0,behavior:'smooth'});
+      selectDate(0);
+    });
+  });
+  document.getElementById('mealList').addEventListener('click',function(ev){
+    var m=ev.target.closest('.meal'); if(m) m.classList.toggle('open');
+  });
+  document.getElementById('weekList').addEventListener('click',function(ev){
+    var w=ev.target.closest('.wday'); if(w) w.classList.toggle('open');
+  });
+  selectDate(0);
+
+  /* Tabs */
+  var tabs=document.querySelectorAll('.tab'), panels=document.querySelectorAll('.panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click',function(){
+      tabs.forEach(function(t){t.classList.remove('active');});
+      panels.forEach(function(p){p.classList.remove('active');});
+      tab.classList.add('active');
+      document.getElementById(tab.getAttribute('data-t')).classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  /* Theme */
+  var root=document.documentElement, tgl=document.getElementById('tgl');
+  function isDark(){ if(root.dataset.theme==='dark')return true; if(root.dataset.theme==='light')return false; return window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function refreshTgl(){ tgl.innerHTML=isDark()?'\u2600':'\u263E'; }
+  tgl.addEventListener('click',function(){ root.dataset.theme=isDark()?'light':'dark'; refreshTgl(); });
+  refreshTgl();
+</script>
+</body>
+</html>
